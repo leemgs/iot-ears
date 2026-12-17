@@ -82,7 +82,7 @@ detection, estimation and classification based on sensor data)* 에 정확히 �
 PDF: paper/main.pdf   pages=6 (free allowance 8)
 layout: 0 margin violation(s), 5 full-width span(s) on page(s) [1, 5]
 log: overfull=0 undefined=0 underfull=8
-text: abstract=246 words, keywords=9, references=27
+text: abstract=250 words, keywords=9, references=27
 [PASS] pages_within_free_allowance   [PASS] no_margin_violations
 [PASS] no_overfull_hbox              [PASS] no_undefined_references
 [PASS] abstract_word_count           [PASS] min_keywords
@@ -94,7 +94,7 @@ RESULT: PASS
 | 규약 | 요구 | 현재 | 상태 |
 |---|---|---|---|
 | 전체 페이지 | ≤ 8 (초과 시 $175/쪽) | 6 | OK |
-| 초록 | 통상 150–250 단어(간결·사실) | 246 | OK |
+| 초록 | 통상 150–250 단어(간결·사실) | 250 | OK |
 | 색인어 | 최소 5개 | 9 | OK |
 | 그림 초록 | **필수**(“now a graphical is mandatory”) | `paper/figures/graphical_abstract.png` (1600×800) | OK |
 | 본문 구조 | 서론–방법–결과–고찰–결론 + Statements | 포함 | OK |

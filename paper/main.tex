@@ -43,9 +43,10 @@ framing with a 32~ms hop, a $30\times32$ log-mel front end, a 7{,}703-parameter
 network, INT8 export and vendor code generation---and measure its cost:
 30.09~KiB of ROM, 17.00~KiB of RAM plus 3.76~KiB of buffers and 517{,}361
 multiply--accumulate operations per frame, 16.2~M per second of audio. A NumPy
-re-implementation of the deployed chain then audits the artifacts. The archived
-frame-level accuracy of 0.988 is reproduced, but on nine unseen recordings it
-falls to 0.630 (6/9 clips), and noise at 20~dB collapses it to a single class.
+re-implementation of the deployed chain then audits the artifacts. The released
+0.988 frame-level result is recovered from the shipped confusion matrix, but on
+nine unseen recordings accuracy falls to 0.630 (6/9 clips), and noise at 20~dB
+collapses it to a single class.
 The dominant mechanism is not the weights but the 960 standardisation constants
 exported with them: recalibrating those constants on one unlabelled recording
 per class raises the same weights to 0.889 and 6/6 clips, while a linear control
@@ -119,10 +120,11 @@ re-implements the frozen inference chain in NumPy so that the shipped weights,
 the exported standardisation constants, the network description and the
 published confusion matrix can be checked against each other on a current
 laptop, without TensorFlow~1.14 or Keras~2.2.4.
-\item \textbf{C3 --- a measured protocol gap.} The archived frame-level split
-is reproduced at 0.988; the same checkpoint on nine unseen recordings reaches
-0.630 at frame level and 6/9 at clip level. Non-overlapping frames confirm the
-figure, so the gap is not an artefact of correlated frames.
+\item \textbf{C3 --- a measured protocol gap.} The released frame-level result
+is confirmed by recomputing its metrics from the shipped confusion matrix
+(0.988); the same checkpoint on nine unseen recordings reaches 0.630 at frame
+level and 6/9 at clip level. Non-overlapping frames confirm the figure, so the
+gap is not an artefact of correlated frames.
 \item \textbf{C4 --- the mechanism and a remedy.} The weights are not the
 weak link. Recalibrating the 960 exported constants with one \emph{unlabelled}
 recording per class lifts the same weights from 0.630 to 0.889 and from 6/9 to
