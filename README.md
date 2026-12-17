@@ -14,6 +14,50 @@ This repository provides:
 
 ---
 
+## 📄 Paper and artifact audit
+
+The manuscript that documents this system and audits its evaluation protocol is
+`paper/main.pdf` (LaTeX source `paper/main.tex`, 6 pages, IEEE Sensors Journal
+format):
+
+* **Measured budget of the deployed graph** — 30.09 KiB ROM, 17.00 KiB RAM
+  (+3.76 KiB I/O), 517,361 MACC per frame (16.2 M MACC per second of audio).
+* **Cross-recording evaluation** — the archived frame-level accuracy of 0.988
+  falls to 0.630 (macro F1 0.576, 6/9 clips) on nine recordings that were not
+  used for training.
+* **The exported standardiser is the weak link** — recalibrating the 960
+  constants exported to C with one unlabelled recording per class lifts the same
+  weights to 0.889 and 6/6 clips; a linear control on identical features reaches
+  0.968.
+
+| Document | Purpose |
+|---|---|
+| `paper/main.pdf`, `paper/main.tex`, `paper/refs.bib`, `paper/build.sh` | manuscript (IEEEtran, journal mode) |
+| `JOURNAL_SELECTION.md` | journal choice with the official fee/page evidence |
+| `REVIEWER_ACCEPT_TODO.md` | P0/P1/P2 list of author-only actions before submission |
+| `results/artifact_verification.json`, `results/ablation.json` | machine-readable audit output |
+| `paper/layout_report.json`, `paper/refs_verification.json` | layout/compliance and reference checks |
+
+### Reproduce the audit
+
+```bash
+python3 -m pip install numpy scipy scikit-learn librosa h5py matplotlib pymupdf pytest
+
+python3 src/python/verify_artifacts.py      # reproduces the published numbers, adds the SNR sweep
+python3 src/python/audit_ablation.py        # aggregation / independence / calibration / control model
+python3 tools/make_paper_figures.py         # regenerates every figure from results/
+python3 tools/verify_references.py          # checks all 27 references against Crossref/arXiv/HTTP
+
+cd paper && ./build.sh --check   # builds main.pdf, then checks pages/margins/Overfull/formalities
+
+python3 -m pytest tests -q       # unit tests for the pipeline contracts and the manuscript
+```
+
+The verification scripts need no TensorFlow: `verify_artifacts.py` reimplements
+the frozen inference chain in NumPy straight from the archived HDF5 weights.
+
+---
+
 ## 🚀 Quickstart
 
 ### 0) Environment Setup
@@ -89,6 +133,8 @@ src/python/
   train.py              # Keras 2.2.4 + TF 1.14 training, saves model.h5
   evaluate.py           # Test set accuracy + confusion matrix visualization
   export_tflite.py      # INT8 post-training quantization
+  verify_artifacts.py   # NumPy-only audit of the archived checkpoint (no TensorFlow)
+  audit_ablation.py     # Aggregation / frame-independence / calibration / control ablations
   utils/audio.py        # Audio processing helpers (Librosa)
   utils/io.py           # CSV/NPY/Path handling helpers
 
@@ -96,6 +142,10 @@ doc/                    # Step-by-step documentation (Korean)
 stm32/                  # STM32Cube.AI deployment notes
 examples/Dataset/       # Place your .wav files here + TrainSet.txt
 scripts/                # Environment setup scripts
+paper/                  # Manuscript (main.tex), references, figures, Makefile
+tests/                  # Unit tests (pytest)
+tools/                  # Figure builder, reference verifier, layout/compliance checker
+results/                # Audit output (JSON)
 ```
 
 ---

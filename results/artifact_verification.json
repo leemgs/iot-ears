@@ -1,0 +1,362 @@
+{
+  "generated_by": "src/python/verify_artifacts.py",
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.5.4",
+    "note": "NumPy re-implementation; TensorFlow is not required"
+  },
+  "config": {
+    "sr": 16000,
+    "duration_s": 30.0,
+    "frame_length": 16896,
+    "hop": 512,
+    "n_mels": 30,
+    "n_fft": 1024,
+    "feature_shape": [
+      30,
+      32
+    ]
+  },
+  "model": {
+    "file": "reproducibility-kit/evaluation-set/ai-model/Session__Model.h5",
+    "params": 7703
+  },
+  "checkpoint_on_kit_clips": {
+    "n_clips": 9,
+    "n_frames": 8145,
+    "frames_per_clip": [
+      905
+    ],
+    "frame_level": {
+      "n": 8145,
+      "accuracy": 0.6297114794352363,
+      "per_class": {
+        "indoor": {
+          "precision": 0.47335140018066846,
+          "recall": 0.9650092081031307,
+          "f1": 0.6351515151515151,
+          "support": 2715
+        },
+        "outdoor": {
+          "precision": 1.0,
+          "recall": 0.1252302025782689,
+          "f1": 0.2225859247135843,
+          "support": 2715
+        },
+        "vehicle": {
+          "precision": 0.9555066079295155,
+          "recall": 0.7988950276243094,
+          "f1": 0.870210631895687,
+          "support": 2715
+        }
+      },
+      "macro_f1": 0.5759826905869289,
+      "confusion_matrix": [
+        [
+          2620,
+          0,
+          95
+        ],
+        [
+          2369,
+          340,
+          6
+        ],
+        [
+          546,
+          0,
+          2169
+        ]
+      ]
+    },
+    "clip_level_majority_vote": {
+      "n": 9,
+      "correct": 6,
+      "accuracy": 0.6666666666666666
+    },
+    "per_clip": [
+      {
+        "file": "bus001.wav",
+        "fine_label": "bus",
+        "frames": 905,
+        "duration_s": 30.0,
+        "true_class": "vehicle",
+        "frame_majority_vote": "vehicle",
+        "vote_share": 1.0,
+        "frame_accuracy": 1.0,
+        "mean_confidence": 0.9982388471235569,
+        "correct": true
+      },
+      {
+        "file": "bus002.wav",
+        "fine_label": "bus",
+        "frames": 905,
+        "duration_s": 30.0,
+        "true_class": "vehicle",
+        "frame_majority_vote": "vehicle",
+        "vote_share": 0.6519337016574586,
+        "frame_accuracy": 0.6519337016574586,
+        "mean_confidence": 0.6366218927830217,
+        "correct": true
+      },
+      {
+        "file": "bus003.wav",
+        "fine_label": "bus",
+        "frames": 905,
+        "duration_s": 30.0,
+        "true_class": "vehicle",
+        "frame_majority_vote": "vehicle",
+        "vote_share": 0.7447513812154696,
+        "frame_accuracy": 0.7447513812154696,
+        "mean_confidence": 0.7280257046330618,
+        "correct": true
+      },
+      {
+        "file": "home001.wav",
+        "fine_label": "home",
+        "frames": 905,
+        "duration_s": 30.0,
+        "true_class": "indoor",
+        "frame_majority_vote": "indoor",
+        "vote_share": 0.9812154696132597,
+        "frame_accuracy": 0.9812154696132597,
+        "mean_confidence": 0.978636304743756,
+        "correct": true
+      },
+      {
+        "file": "home002.wav",
+        "fine_label": "home",
+        "frames": 905,
+        "duration_s": 30.0,
+        "true_class": "indoor",
+        "frame_majority_vote": "indoor",
+        "vote_share": 1.0,
+        "frame_accuracy": 1.0,
+        "mean_confidence": 0.9999942303975264,
+        "correct": true
+      },
+      {
+        "file": "home003.wav",
+        "fine_label": "home",
+        "frames": 905,
+        "duration_s": 30.0,
+        "true_class": "indoor",
+        "frame_majority_vote": "indoor",
+        "vote_share": 0.9138121546961326,
+        "frame_accuracy": 0.9138121546961326,
+        "mean_confidence": 0.9153277427877324,
+        "correct": true
+      },
+      {
+        "file": "park001.wav",
+        "fine_label": "park",
+        "frames": 905,
+        "duration_s": 30.0,
+        "true_class": "outdoor",
+        "frame_majority_vote": "indoor",
+        "vote_share": 0.7569060773480663,
+        "frame_accuracy": 0.2430939226519337,
+        "mean_confidence": 0.7609939666019738,
+        "correct": false
+      },
+      {
+        "file": "park002.wav",
+        "fine_label": "park",
+        "frames": 905,
+        "duration_s": 30.0,
+        "true_class": "outdoor",
+        "frame_majority_vote": "indoor",
+        "vote_share": 0.9535911602209944,
+        "frame_accuracy": 0.039779005524861875,
+        "mean_confidence": 0.8693615010776529,
+        "correct": false
+      },
+      {
+        "file": "park003.wav",
+        "fine_label": "park",
+        "frames": 905,
+        "duration_s": 30.0,
+        "true_class": "outdoor",
+        "frame_majority_vote": "indoor",
+        "vote_share": 0.907182320441989,
+        "frame_accuracy": 0.09281767955801105,
+        "mean_confidence": 0.848079863951684,
+        "correct": false
+      }
+    ]
+  },
+  "snr_sweep": {
+    "clean": {
+      "frame_accuracy": 0.6297114794352363,
+      "macro_f1": 0.5759826905869289,
+      "clip_accuracy": 0.6666666666666666,
+      "confusion_matrix": [
+        [
+          2620,
+          0,
+          95
+        ],
+        [
+          2369,
+          340,
+          6
+        ],
+        [
+          546,
+          0,
+          2169
+        ]
+      ]
+    },
+    "20": {
+      "frame_accuracy": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "clip_accuracy": 0.3333333333333333,
+      "confusion_matrix": [
+        [
+          2715,
+          0,
+          0
+        ],
+        [
+          2715,
+          0,
+          0
+        ],
+        [
+          2715,
+          0,
+          0
+        ]
+      ]
+    },
+    "10": {
+      "frame_accuracy": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "clip_accuracy": 0.3333333333333333,
+      "confusion_matrix": [
+        [
+          2715,
+          0,
+          0
+        ],
+        [
+          2715,
+          0,
+          0
+        ],
+        [
+          2715,
+          0,
+          0
+        ]
+      ]
+    },
+    "0": {
+      "frame_accuracy": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "clip_accuracy": 0.3333333333333333,
+      "confusion_matrix": [
+        [
+          2715,
+          0,
+          0
+        ],
+        [
+          2715,
+          0,
+          0
+        ],
+        [
+          2715,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "archive_consistency": {
+    "published_confusion_matrix": {
+      "source": "evaluation-set/ai-model/Session__Test_Set_confMatrix.csv",
+      "matrix": [
+        [
+          27,
+          0,
+          1
+        ],
+        [
+          0,
+          28,
+          0
+        ],
+        [
+          0,
+          0,
+          28
+        ]
+      ],
+      "n_frames": 84,
+      "correct": 83,
+      "frame_accuracy": 0.9880952380952381,
+      "recomputed": {
+        "n": 84,
+        "accuracy": 0.9880952380952381,
+        "per_class": {
+          "indoor": {
+            "precision": 1.0,
+            "recall": 0.9642857142857143,
+            "f1": 0.9818181818181818,
+            "support": 28
+          },
+          "outdoor": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 28
+          },
+          "vehicle": {
+            "precision": 0.9655172413793104,
+            "recall": 1.0,
+            "f1": 0.9824561403508771,
+            "support": 28
+          }
+        },
+        "macro_f1": 0.9880914407230197,
+        "confusion_matrix": [
+          [
+            27,
+            0,
+            1
+          ],
+          [
+            0,
+            28,
+            0
+          ],
+          [
+            0,
+            0,
+            28
+          ]
+        ]
+      },
+      "indoor_recall": 0.9642857142857143,
+      "vehicle_precision": 0.9655172413793104
+    },
+    "loss_series": {
+      "epochs_logged": 30,
+      "train_first": 1.07105494,
+      "train_last": 0.03022221,
+      "val_first": 1.04686463,
+      "val_last": 0.02481129,
+      "train_monotone_decreasing": true,
+      "val_monotone_decreasing": true,
+      "val_below_train_fraction_of_epochs": 1.0
+    },
+    "model_arithmetic": {
+      "params_from_layers": 7703,
+      "params_in_summary": 7703,
+      "matches": true
+    }
+  }
+}

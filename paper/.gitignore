@@ -1,0 +1,12 @@
+# LaTeX build products (keep main.pdf, which is the deliverable)
+*.aux
+*.log
+*.blg
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+build.log
+bib.log
+pass1.log
+pass2.log

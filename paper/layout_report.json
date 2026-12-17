@@ -1,0 +1,131 @@
+{
+  "pdf": "main.pdf",
+  "checks": {
+    "pages_within_free_allowance": true,
+    "no_margin_violations": true,
+    "no_overfull_hbox": true,
+    "no_undefined_references": true,
+    "abstract_word_count": true,
+    "min_keywords": true,
+    "references_present": true,
+    "all_bib_entries_identified": true,
+    "statements_present": true
+  },
+  "layout": {
+    "pages": 6,
+    "page_size": [
+      612.0,
+      792.0
+    ],
+    "violations": [],
+    "full_width_spans": 5,
+    "full_width_pages": [
+      1,
+      5
+    ],
+    "per_page": [
+      {
+        "page": 1,
+        "content_bbox": [
+          49.0,
+          25.9,
+          563.0,
+          748.3
+        ],
+        "violations": 0
+      },
+      {
+        "page": 2,
+        "content_bbox": [
+          49.0,
+          25.9,
+          563.0,
+          748.3
+        ],
+        "violations": 0
+      },
+      {
+        "page": 3,
+        "content_bbox": [
+          49.0,
+          25.9,
+          563.0,
+          748.3
+        ],
+        "violations": 0
+      },
+      {
+        "page": 4,
+        "content_bbox": [
+          49.0,
+          25.9,
+          563.0,
+          748.3
+        ],
+        "violations": 0
+      },
+      {
+        "page": 5,
+        "content_bbox": [
+          49.0,
+          25.9,
+          563.0,
+          748.3
+        ],
+        "violations": 0
+      },
+      {
+        "page": 6,
+        "content_bbox": [
+          49.0,
+          25.9,
+          563.0,
+          747.8
+        ],
+        "violations": 0
+      }
+    ]
+  },
+  "log": {
+    "overfull": 0,
+    "underfull": 8,
+    "undefined": 0,
+    "multiply_defined": 0,
+    "float_lost": 0
+  },
+  "text": {
+    "abstract_words": 246,
+    "abstract_ok": true,
+    "keywords": [
+      "Acoustic scene classification",
+      "TinyML",
+      "embed-\nded sensing",
+      "STM32",
+      "deployment budget",
+      "domain calibration",
+      "reproducibility",
+      "evaluation protocol",
+      "log-mel features."
+    ],
+    "keyword_count": 9,
+    "references": 27,
+    "reference_entries_found": 27,
+    "statements": {
+      "funding": true,
+      "conflict_of_interest": true,
+      "data_availability": true,
+      "generative_ai": true,
+      "acknowledgment": true
+    }
+  },
+  "bib": {
+    "bib_entries": 27,
+    "bib_entries_without_identifier": []
+  },
+  "journal": {
+    "name": "IEEE Sensors Journal",
+    "free_pages": 8,
+    "overlength_usd_per_page": 175,
+    "non_oa_voluntary_usd_per_page": 110
+  }
+}

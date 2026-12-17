@@ -1,0 +1,385 @@
+{
+  "bib": "paper/refs.bib",
+  "entries": 27,
+  "results": [
+    {
+      "key": "mesaros2016tut",
+      "doi": "10.1109/eusipco.2016.7760424",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "TUT database for acoustic scene classification and sound event detection",
+        "year": "2016",
+        "container": "2016 24th European Signal Processing Conference (EUSIPCO)",
+        "volume": null,
+        "issue": null,
+        "page": "1128-1132"
+      },
+      "type": "inproceedings"
+    },
+    {
+      "key": "mesaros2018overview",
+      "doi": "10.1109/iwaenc.2018.8521242",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "Acoustic Scene Classification: An Overview of Dcase 2017 Challenge Entries",
+        "year": "2018",
+        "container": "2018 16th International Workshop on Acoustic Signal Enhancement (IWAENC)",
+        "volume": null,
+        "issue": null,
+        "page": "411-415"
+      },
+      "type": "inproceedings"
+    },
+    {
+      "key": "mesaros2016metrics",
+      "doi": "10.3390/app6060162",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "Metrics for Polyphonic Sound Event Detection",
+        "year": "2016",
+        "container": "Applied Sciences",
+        "volume": "6",
+        "issue": "6",
+        "page": "162"
+      },
+      "type": "article"
+    },
+    {
+      "key": "mesaros2021tutorial",
+      "doi": "10.1109/msp.2021.3090678",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "Sound Event Detection: A tutorial",
+        "year": "2021",
+        "container": "IEEE Signal Processing Magazine",
+        "volume": "38",
+        "issue": "5",
+        "page": "67-83"
+      },
+      "type": "article"
+    },
+    {
+      "key": "hershey2017cnn",
+      "doi": "10.1109/icassp.2017.7952132",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "CNN architectures for large-scale audio classification",
+        "year": "2017",
+        "container": "2017 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)",
+        "volume": null,
+        "issue": null,
+        "page": "131-135"
+      },
+      "type": "inproceedings"
+    },
+    {
+      "key": "piczak2015esc",
+      "doi": "10.1109/mlsp.2015.7324337",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "Environmental sound classification with convolutional neural networks",
+        "year": "2015",
+        "container": "2015 IEEE 25th International Workshop on Machine Learning for Signal Processing (MLSP)",
+        "volume": null,
+        "issue": null,
+        "page": "1-6"
+      },
+      "type": "inproceedings"
+    },
+    {
+      "key": "salamon2017augment",
+      "doi": "10.1109/lsp.2017.2657381",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "Deep Convolutional Neural Networks and Data Augmentation for Environmental Sound Classification",
+        "year": "2017",
+        "container": "IEEE Signal Processing Letters",
+        "volume": "24",
+        "issue": "3",
+        "page": "279-283"
+      },
+      "type": "article"
+    },
+    {
+      "key": "ananya2021comparative",
+      "doi": "10.1007/978-3-030-89817-5_6",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "A Comparative Study on Approaches to Acoustic Scene Classification Using CNNs",
+        "year": "2021",
+        "container": "Lecture Notes in Computer Science",
+        "volume": null,
+        "issue": null,
+        "page": "81-91"
+      },
+      "type": "article"
+    },
+    {
+      "key": "banbury2021mlperftiny",
+      "arxiv": "2106.07597",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "MLPerf Tiny Benchmark",
+        "year": "2021",
+        "authors": [
+          "Colby Banbury",
+          "Vijay Janapa Reddi",
+          "Peter Torelli"
+        ]
+      },
+      "type": "article"
+    },
+    {
+      "key": "lin2020mcunet",
+      "arxiv": "2007.10319",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "MCUNet: Tiny Deep Learning on IoT Devices",
+        "year": "2020",
+        "authors": [
+          "Ji Lin",
+          "Wei-Ming Chen",
+          "Yujun Lin"
+        ]
+      },
+      "type": "article"
+    },
+    {
+      "key": "david2021tflm",
+      "arxiv": "2010.08678",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "TensorFlow Lite Micro: Embedded Machine Learning on TinyML Systems",
+        "year": "2020",
+        "authors": [
+          "Robert David",
+          "Jared Duke",
+          "Advait Jain"
+        ]
+      },
+      "type": "article"
+    },
+    {
+      "key": "lai2018cmsisnn",
+      "arxiv": "1801.06601",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "CMSIS-NN: Efficient Neural Network Kernels for Arm Cortex-M CPUs",
+        "year": "2018",
+        "authors": [
+          "Liangzhen Lai",
+          "Naveen Suda",
+          "Vikas Chandra"
+        ]
+      },
+      "type": "article"
+    },
+    {
+      "key": "han2016deepcompression",
+      "arxiv": "1510.00149",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "Deep Compression: Compressing Deep Neural Networks with Pruning, Trained Quantization and Huffman Coding",
+        "year": "2015",
+        "authors": [
+          "Song Han",
+          "Huizi Mao",
+          "William J. Dally"
+        ]
+      },
+      "type": "article"
+    },
+    {
+      "key": "abadi2016tensorflow",
+      "arxiv": "1605.08695",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "TensorFlow: A system for large-scale machine learning",
+        "year": "2016",
+        "authors": [
+          "Martín Abadi",
+          "Paul Barham",
+          "Jianmin Chen"
+        ]
+      },
+      "type": "article"
+    },
+    {
+      "key": "jacob2018quantization",
+      "doi": "10.1109/cvpr.2018.00286",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference",
+        "year": "2018",
+        "container": "2018 IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+        "volume": null,
+        "issue": null,
+        "page": "2704-2713"
+      },
+      "type": "inproceedings"
+    },
+    {
+      "key": "zhang2018shufflenet",
+      "doi": "10.1109/cvpr.2018.00716",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "ShuffleNet: An Extremely Efficient Convolutional Neural Network for Mobile Devices",
+        "year": "2018",
+        "container": "2018 IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+        "volume": null,
+        "issue": null,
+        "page": "6848-6856"
+      },
+      "type": "inproceedings"
+    },
+    {
+      "key": "sandler2018mobilenetv2",
+      "doi": "10.1109/cvpr.2018.00474",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "MobileNetV2: Inverted Residuals and Linear Bottlenecks",
+        "year": "2018",
+        "container": "2018 IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+        "volume": null,
+        "issue": null,
+        "page": "4510-4520"
+      },
+      "type": "inproceedings"
+    },
+    {
+      "key": "howard2019mobilenetv3",
+      "doi": "10.1109/iccv.2019.00140",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "Searching for MobileNetV3",
+        "year": "2019",
+        "container": "2019 IEEE/CVF International Conference on Computer Vision (ICCV)",
+        "volume": null,
+        "issue": null,
+        "page": "1314-1324"
+      },
+      "type": "inproceedings"
+    },
+    {
+      "key": "kim2021bcresnet",
+      "doi": "10.21437/interspeech.2021-383",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "Broadcasted Residual Learning for Efficient Keyword Spotting",
+        "year": "2021",
+        "container": "Interspeech 2021",
+        "volume": null,
+        "issue": null,
+        "page": "4538-4542"
+      },
+      "type": "inproceedings"
+    },
+    {
+      "key": "lin2023tinyml",
+      "doi": "10.1109/mcas.2023.3302182",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "Tiny Machine Learning: Progress and Futures [Feature]",
+        "year": "2023",
+        "container": "IEEE Circuits and Systems Magazine",
+        "volume": "23",
+        "issue": "3",
+        "page": "8-34"
+      },
+      "type": "article"
+    },
+    {
+      "key": "park2019specaugment",
+      "doi": "10.21437/interspeech.2019-2680",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "SpecAugment: A Simple Data Augmentation Method for Automatic Speech Recognition",
+        "year": "2019",
+        "container": "Interspeech 2019",
+        "volume": null,
+        "issue": null,
+        "page": "2613-2617"
+      },
+      "type": "inproceedings"
+    },
+    {
+      "key": "mcFee2015librosa",
+      "doi": "10.25080/majora-7b98e3ed-003",
+      "status": "OK",
+      "problems": [],
+      "registry": {
+        "title": "librosa: Audio and Music Signal Analysis in Python",
+        "year": "2015",
+        "container": "Proceedings of the Python in Science Conference",
+        "volume": null,
+        "issue": null,
+        "page": "18-24"
+      },
+      "type": "inproceedings"
+    },
+    {
+      "key": "pedregosa2011sklearn",
+      "url": "https://jmlr.org/papers/v12/pedregosa11a.html",
+      "status": "OK",
+      "http": 200,
+      "final_url": "https://jmlr.org/papers/v12/pedregosa11a.html",
+      "type": "article"
+    },
+    {
+      "key": "stxcubeai",
+      "url": "https://www.st.com/en/embedded-software/x-cube-ai.html",
+      "status": "OK",
+      "http": 200,
+      "final_url": "https://www.st.com/en/embedded-software/x-cube-ai.html",
+      "type": "misc"
+    },
+    {
+      "key": "stiotnode",
+      "url": "https://www.st.com/en/evaluation-tools/b-l475e-iot01a.html",
+      "status": "OK",
+      "http": 200,
+      "final_url": "https://www.st.com/en/evaluation-tools/b-l475e-iot01a.html",
+      "type": "misc"
+    },
+    {
+      "key": "tflitequant",
+      "url": "https://developers.google.com/edge/litert/conversion/tensorflow/quantization/post_training_quantization",
+      "status": "OK",
+      "http": 200,
+      "final_url": "https://developers.google.com/edge/litert/conversion/tensorflow/quantization/post_training_quantization",
+      "type": "misc"
+    },
+    {
+      "key": "tutzenodo",
+      "url": "https://zenodo.org/records/45739",
+      "status": "OK_BOT_BLOCKED",
+      "http": 403,
+      "type": "misc"
+    }
+  ],
+  "uncited": [],
+  "missing_from_bib": [],
+  "verified": 27,
+  "problems": 0
+}

@@ -1,0 +1,534 @@
+\documentclass[journal,10pt]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{balance}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{EARS: A Reproducible Reference Pipeline and a Protocol Audit for Three-Class Acoustic Scene Classification on a Cortex-M4 IoT Node}
+
+\author{Geunsik Lim% <-this % stops a space
+\thanks{Manuscript received December 18, 2026.}%
+\thanks{The author is with Samsung Electronics, Suwon 16677, Republic of Korea
+(e-mail: leemgs@gmail.com).}%
+\thanks{The reference implementation, the frozen model artifacts, the audit
+scripts and the figures of this paper are available at
+\url{https://github.com/leemgs/iot-ears}.}%
+}
+
+\markboth{IEEE SENSORS JOURNAL, VOL.~XX, NO.~XX, 2026}%
+{Lim: EARS --- Reproducible ASC on a Cortex-M4 IoT Node and a Protocol Audit}
+
+\maketitle
+
+\begin{abstract}
+Microphone-only context sensing lets a battery-powered IoT node decide whether
+it is indoors, outdoors or in a vehicle without a camera, a radio link or a
+cloud round trip---exactly the always-on intelligence that sensor-system
+designers now place on a microcontroller. Reports of such systems rarely carry
+the evidence a reader needs: the cost of the network that is actually flashed,
+the frozen artifacts, and an evaluation that does not inflate accuracy. This
+paper supplies that evidence for EARS, a three-class acoustic scene classifier
+for an STM32L475 node. We document the chain---16~kHz acquisition, 1.056~s
+framing with a 32~ms hop, a $30\times32$ log-mel front end, a 7{,}703-parameter
+network, INT8 export and vendor code generation---and measure its cost:
+30.09~KiB of ROM, 17.00~KiB of RAM plus 3.76~KiB of buffers and 517{,}361
+multiply--accumulate operations per frame, 16.2~M per second of audio. A NumPy
+re-implementation of the deployed chain then audits the artifacts. The archived
+frame-level accuracy of 0.988 is reproduced, but on nine unseen recordings it
+falls to 0.630 (6/9 clips), and noise at 20~dB collapses it to a single class.
+The dominant mechanism is not the weights but the 960 standardisation constants
+exported with them: recalibrating those constants on one unlabelled recording
+per class raises the same weights to 0.889 and 6/6 clips, while a linear control
+on identical features reaches 0.968. Exported constants are a deployment
+parameter, not a training leftover.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Acoustic scene classification, TinyML, embedded sensing, STM32, deployment
+budget, domain calibration, reproducibility, evaluation protocol, log-mel
+features.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{lways-on} acoustic context---whether the listener is indoors,
+outdoors or inside a vehicle---is one of the cheapest context signals available
+to a battery-powered Internet-of-Things (IoT) node: one MEMS microphone, no
+camera, no radio, and no cloud round trip. For a sensor-system engineer the
+appeal is practical: the microphone is already on the board, the decision is
+required once per second rather than once per millisecond, and the output can
+gate far more expensive subsystems such as localisation or communication.
+Acoustic scene classification (ASC) is the corresponding task, and the DCASE
+community has made it a benchmark problem
+\cite{mesaros2016tut,mesaros2018overview,mesaros2021tutorial}, with the state of
+the art relying on large convolutional and attention-based models trained on
+tens of hours of annotated audio \cite{hershey2017cnn,piczak2015esc}. Those
+models do not fit a microcontroller, and the TinyML literature has therefore
+produced the efficiency toolbox that makes small audio models deployable:
+depthwise separable and grouped convolutions
+\cite{zhang2018shufflenet,sandler2018mobilenetv2,howard2019mobilenetv3},
+integer-only quantisation \cite{jacob2018quantization}, pruning and compression
+\cite{han2016deepcompression}, co-designed inference stacks
+\cite{lin2020mcunet,david2021tflm,lai2018cmsisnn} and common benchmarks
+\cite{banbury2021mlperftiny,lin2023tinyml}.
+
+What a sensor-system reader still lacks is not another architecture but evidence
+that a deployed sensing pipeline was measured in a way that can be trusted and
+repeated. Three gaps recur in edge-audio papers and in the repositories behind
+them, and all three are invisible in the printed tables. (i) The compute and
+memory budget is often quoted for the training-time model rather than for the
+artifact that is flashed to the device. (ii) Accuracy is reported on frames
+drawn at random from the same recordings that were used for training. Because
+audio is framed with a hop far shorter than the window, neighbouring frames
+share most of their samples, so a frame-level split turns a handful of
+recordings into tens of thousands of \emph{almost duplicate} samples. (iii) The
+front-end statistics (per-feature mean and standard deviation) are fitted on
+the whole corpus before the split and then exported to firmware as constants,
+which leaks test statistics into training and---as Section~V shows---quietly
+becomes the dominant deployment risk.
+
+This paper closes the three gaps on a concrete sensing system, EARS (Edge
+Acoustic Recognition System), a three-class ASC pipeline that targets the
+STM32L475 Discovery kit for IoT nodes \cite{stiotnode} and is released together
+with its training scripts, its evaluation kit, the generated C code and the
+exported network. The journal in which a sensor-system designer would look for
+this work is one that treats measurement, resource accounting and
+reproducibility as first-class results, so the paper is written in that spirit:
+every number below is either measured on the released artifacts or derived
+arithmetically from them by a script that ships with them.
+
+The contributions are:
+\begin{itemize}
+\item \textbf{C1 --- a re-executable pipeline with a measured budget.}
+Section~III documents every stage from waveform to flashed graph and reports
+the cost that the vendor code generator measures for the deployed model:
+30.09~KiB ROM, 17.00~KiB RAM plus 3.76~KiB of I/O buffers and 517{,}361
+multiply--accumulate (MACC) operations per frame, i.e.\ 16.2~M MACC per second
+of streaming audio at a 32~ms hop.
+\item \textbf{C2 --- verification without the legacy stack.} Section~IV
+re-implements the frozen inference chain in NumPy so that the shipped weights,
+the exported standardisation constants, the network description and the
+published confusion matrix can be checked against each other on a current
+laptop, without TensorFlow~1.14 or Keras~2.2.4.
+\item \textbf{C3 --- a measured protocol gap.} The archived frame-level split
+is reproduced at 0.988; the same checkpoint on nine unseen recordings reaches
+0.630 at frame level and 6/9 at clip level. Non-overlapping frames confirm the
+figure, so the gap is not an artefact of correlated frames.
+\item \textbf{C4 --- the mechanism and a remedy.} The weights are not the
+weak link. Recalibrating the 960 exported constants with one \emph{unlabelled}
+recording per class lifts the same weights from 0.630 to 0.889 and from 6/9 to
+6/6 clips, refitting on the full deployment set gives 0.939, and a linear
+control trained on identical features reaches 0.968 across all nine
+recordings. The exported constants are a deployment parameter.
+\item \textbf{C5 --- a noise margin and an error budget.} White noise at
+20~dB collapses every frame to a single class; wrong predictions carry 0.896
+mean confidence and 67\,\% of them exceed 0.9, so the firmware cannot detect its
+own failures without an additional rejection criterion.
+\end{itemize}
+
+\section{Related Work}
+\subsection{Acoustic Scene Classification}
+ASC assigns a semantic label to an audio excerpt. The TUT Acoustic Scenes
+corpora \cite{mesaros2016tut}, distributed through Zenodo \cite{tutzenodo},
+defined the task for the DCASE challenges, and the 2017 overview
+\cite{mesaros2018overview} established the taxonomy of front ends and
+classifiers that later work built on. Comparative studies of convolutional
+front ends \cite{ananya2021comparative} and the wider sound-event literature
+\cite{mesaros2016metrics,mesaros2021tutorial} supply both the metrics and the
+warning that frame-level scores are sensitive to how data are partitioned.
+Augmentation---time shifting, pitch shifting, time stretching and noise
+mixing---is the standard remedy for small corpora
+\cite{salamon2017augment,park2019specaugment}, and EARS ships the same
+vocabulary in its preprocessing stage.
+
+\subsection{Inference on Microcontrollers}
+Deployment work concentrates on shrinking arithmetic and memory: MobileNet-style
+depthwise convolution \cite{sandler2018mobilenetv2}, channel shuffling
+\cite{zhang2018shufflenet}, platform-aware search \cite{howard2019mobilenetv3},
+pruning \cite{han2016deepcompression}, integer-only quantisation
+\cite{jacob2018quantization}, kernels for Cortex-M \cite{lai2018cmsisnn}, an
+interpreter designed for microcontrollers \cite{david2021tflm}, and
+co-designed stacks that push inference into the kilobyte range
+\cite{lin2020mcunet,lin2023tinyml}. Benchmarks such as MLPerf Tiny
+\cite{banbury2021mlperftiny} compare these stacks on fixed tasks, and efficient
+keyword-spotting architectures \cite{kim2021bcresnet} show what a well-tuned
+small audio model can do. EARS does not compete on efficiency with these
+systems: it uses a plain two-convolution network of the kind practitioners build
+first, and asks what such a baseline costs and which part of its reported
+accuracy survives a stricter protocol.
+
+\subsection{Reproducibility and Normative Constants}
+The pipeline is built on open tooling---Keras/TensorFlow
+\cite{abadi2016tensorflow}, TensorFlow Lite post-training quantisation
+\cite{tflitequant}, librosa \cite{mcFee2015librosa}, scikit-learn
+\cite{pedregosa2011sklearn}---and on the STM32Cube.AI expansion pack for code
+generation \cite{stxcubeai}. The audit tool needs none of the deep-learning
+stack, which matters because exported models outlive the framework versions that
+produced them. The observation that the exported normalisation constants can
+dominate deployment accuracy is related to the classical point that the
+statistics of a front end are part of the model, not of the data: quantisation
+work already treats per-tensor ranges as deployment parameters
+\cite{jacob2018quantization}, and the results of Section~V extend the same
+argument to the feature standardiser.
+
+\section{System Description}
+\subsection{Signal Chain and Framing}
+Audio is acquired as 16~kHz mono and truncated to 30~s blocks. Each block is
+framed with a window of $L=16{,}896$ samples (1.056~s) and a hop of $H=512$
+samples (32~ms), giving
+\begin{equation}
+N_f=\left\lfloor \frac{30\,\text{s}\cdot16\,\text{kHz}-L}{H}\right\rfloor+1
+   = 905
+\label{eq:frames}
+\end{equation}
+frames per block and an overlap of $(L-H)/L=96.9\,\%$ between consecutive
+frames. This single number is the origin of the protocol problem analysed in
+Section~IV: 905 frames of one recording are not 905 independent observations.
+
+Each frame becomes a log-mel spectrogram with $n_{\text{mels}}=30$ bands,
+$n_{\text{fft}}=1024$, the same hop, \texttt{center}$=$false, per-frame
+normalisation by the frame maximum, and a power-to-decibel conversion with an
+80~dB dynamic range, giving a $30\times32$ matrix---960 features, 3.75~KiB in
+single precision. Each of the 960 positions is then standardised with statistics
+computed over the whole training corpus; the resulting 960 means and 960
+standard deviations are exported as C arrays (\texttt{asc\_featurescaler.c})
+and applied on the device, so that the microcontroller repeats the arithmetic of
+the training script. Section~V shows that these exported constants are the most
+consequential part of the deployment.
+
+\subsection{Network}
+The classifier is a two-convolution network whose shapes reduce the
+$30\times32$ input to $6\times6\times16$ before the fully connected stage
+(Table~\ref{tab:layers}).
+
+\begin{table}[!t]
+\centering
+\caption{Network Structure and Cost per Frame (X-CUBE-AI 4.1.0 Report)}
+\label{tab:layers}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{3.6pt}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Layer & Output shape & Params & MACC & ROM (B)\\
+\midrule
+conv2d\_1, $3\times3$, 16, ReLU & $28\times30\times16$ & 160 & 147{,}856 & 640\\
+max-pool, $2\times2$ & $14\times15\times16$ & -- & -- & --\\
+conv2d\_2, $3\times3$, 16, ReLU & $12\times13\times16$ & 2{,}320 & 364{,}240 & 9{,}280\\
+max-pool, $2\times2$ & $6\times6\times16$ & -- & -- & --\\
+flatten & 576 & -- & -- & --\\
+dense\_1, 9, ReLU & 9 & 5{,}193 & 5{,}184 & 20{,}772\\
+dense\_2, 3, softmax & 3 & 30 & 27 & 120\\
+\midrule
+Total & & 7{,}703 & 517{,}361 & 30{,}812\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The model has 7{,}703 parameters (30.09~KiB in 32-bit floats). Training uses
+categorical cross-entropy, stochastic gradient descent with learning rate
+$0.01$, momentum $0.9$ and Nesterov updates, batch size 500, and 30 epochs. The
+deployment path quantises the trained Keras file to INT8 with a representative
+dataset drawn from the training split, and STM32Cube.AI converts the resulting
+graph into C. Fig.~\ref{fig:pipeline} summarises the chain.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+  node distance=3.2mm,
+  box/.style={draw=black!60, rounded corners=1pt, align=center,
+              font=\scriptsize, inner sep=2.2pt, minimum height=7.5mm,
+              text width=15.5mm},
+  ar/.style={-{Latex[length=1.3mm]}, draw=black!55, line width=0.4pt}]
+\node[box, fill=blue!6]  (mic)  {MEMS mic\\16 kHz mono};
+\node[box, fill=green!6, right=of mic] (fr) {framing\\1.056 s / 32 ms};
+\node[box, fill=orange!7, right=of fr] (lm) {log-mel\\$30\times32$};
+\node[box, fill=purple!6, right=of lm] (cnn) {CNN\\7{,}703 params};
+\node[box, fill=black!4, below=5mm of cnn] (out) {indoor / outdoor\\/ in-vehicle};
+\node[box, fill=black!4, left=of out] (vote) {majority vote\\over frames};
+\draw[ar] (mic) -- (fr);
+\draw[ar] (fr) -- (lm);
+\draw[ar] (lm) -- (cnn);
+\draw[ar] (cnn) -- (out);
+\draw[ar] (out) -- (vote);
+\end{tikzpicture}
+\caption{The EARS chain. The same 960 features and the same standardisation
+constants are used in training (Python) and on the node (C), so the device
+repeats the training-time arithmetic up to the floating-point unit.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Deployment on the Node}
+The target board carries an STM32L475 (Cortex-M4F, 1~MiB flash, 128~KiB SRAM)
+\cite{stiotnode}. The vendor report for the deployed graph \cite{stxcubeai}
+gives 30{,}812~B of read-only memory for weights and code, 17{,}408~B of
+read-write memory for activations plus 3{,}852~B for input/output buffers, and
+an input tensor of 3.75~KiB---about 2.9\,\% of the available flash and
+13.3\,\% of the SRAM, leaving room for the audio driver, the BLE stack and the
+application. Three settings were needed to reach that fit: an increased heap and
+stack in the linker script, \texttt{-Os} with unused-section discarding, and a
+consistent floating-point ABI between the generated kernels and the project.
+Inference is driven from the board's sensing application, which reports the
+predicted class to a phone over BLE; the same firmware accepts
+\texttt{asc start|stop} commands on the serial console at 115{,}200~baud for
+bench testing.
+
+\section{Artifact Audit}
+\subsection{Why a Separate Tool}
+The archived network is a Keras~2.2.4 file saved under TensorFlow~1.14, a
+combination that no longer installs on current Python versions. To keep the
+artifacts checkable, \texttt{verify\_artifacts.py} reads the weights directly
+from the HDF5 file and re-implements convolution, pooling, flattening and the
+two dense layers in NumPy, following the layer configuration stored in the file.
+The implementation is checked against an explicit loop over the convolution and
+pooling windows (maximum absolute difference $4.4\times10^{-16}$ and $0$), and
+the standardiser is parsed from the C array that is compiled into the firmware.
+The tool therefore audits the chain that was deployed, not a retrained
+substitute, and it runs in under three minutes on a laptop CPU.
+
+\subsection{Protocols Compared}
+Five measurements are reported for the same frozen weights. \textbf{P1} is the
+archived frame-level split reproduced from the published confusion matrix.
+\textbf{P2} applies the checkpoint to nine 30~s recordings shipped in the
+evaluation kit (three per class, 8{,}145 frames), which were not used for
+training; frames are aggregated per recording by majority vote, the decision a
+firmware would report. \textbf{P3} repeats P2 on non-overlapping frames (stride
+33 windows), i.e.\ on the 28 genuinely independent observations per recording.
+\textbf{P4} replaces the exported standardisation constants by constants
+estimated on the deployment domain---first on all nine recordings, then, in the
+realistic variant, on one recording per class only, with the remaining six used
+for testing. \textbf{P5} adds white Gaussian noise at a target SNR with the
+estimator that ships in \texttt{utils/augment.py}. A multinomial logistic
+regression on the identical 960 features, trained leave-one-recording-out,
+serves as a control for what the front end can support.
+
+\section{Results}
+\subsection{Archived Protocol}
+The archived evaluation splits \emph{frames} at random. With 2{,}715 frames from
+three recordings---one per class, 905 frames each---the split yields 1{,}527
+training, 509 validation and 679 test frames. Because consecutive frames
+overlap by 96.9\,\%, a test frame shares most of its samples with its neighbours
+in the training set, and because the standardiser of Section~III-A is fitted
+before the split, test statistics also enter the normalisation. The training
+curve reflects the resulting comfort: validation loss lies below training loss in
+all 30 epochs (Fig.~\ref{fig:loss}), from 1.047 to 0.025, while training loss
+falls from 1.071 to 0.030.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.78\columnwidth]{fig_loss.pdf}
+\caption{Archived training and validation loss (30 epochs). Validation loss is
+below training loss in every epoch, which is unusual for a model of this
+capacity and consistent with validation frames being near-duplicates of
+training frames under a frame-level split.}
+\label{fig:loss}
+\end{figure}
+
+The published confusion matrix in the released kit contains 84 frames (28 per
+class) and 83 correct predictions. Recomputing the derived metrics from that
+matrix gives accuracy 0.988, macro F1 0.988, indoor recall 0.964 and vehicle
+precision 0.966. The matrix is internally consistent---the percentages in the
+original project report (96.4\,\% and 3.6\,\% in the indoor row) are exactly
+$27/28$ and $1/28$---but it does not correspond to the 679-frame test split of
+the training run, and 84 frames cannot be produced by the documented splitting
+code. The origin of that set is unresolved, which is itself a reproducibility
+defect: the figure that reached the project report cannot be regenerated from
+the scripts alone.
+
+\subsection{Cross-Recording Gap}
+Table~\ref{tab:protocol} and Fig.~\ref{fig:cm} give P2. Frame accuracy falls
+from 0.988 to 0.630 and macro F1 to 0.576. The drop is not uniform: indoor
+clips are still recognised (recall 0.965) and vehicle clips mostly so (0.799),
+whereas outdoor clips are almost always labelled indoor (recall 0.125). At clip
+level 6 of 9 recordings are correct and all three outdoor recordings are wrong
+(Fig.~\ref{fig:clip}); the per-class precision of 1.000 for ``outdoor'' is an
+artefact of a model that never emits that label. P3, on non-overlapping frames,
+gives 0.647 on 252 frames, so the estimate is stable---the correlated frames of
+P2 do not inflate the cross-recording number, only the within-recording one.
+
+\begin{table}[!t]
+\centering
+\caption{Frozen Checkpoint Under Five Protocols}
+\label{tab:protocol}
+\renewcommand{\arraystretch}{1.05}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & P1 & P2 & P3 & P4a & P4b\\
+\midrule
+Frames & 84 & 8{,}145 & 252 & 5{,}430 & 8{,}145\\
+Frame accuracy & 0.988 & 0.630 & 0.647 & 0.889 & 0.939\\
+Macro F1 & 0.988 & 0.576 & 0.596 & 0.887 & 0.939\\
+Clip accuracy & -- & 6/9 & 6/9 & 6/6 & 9/9\\
+Standardisation & train & train & train & 3 clips & 9 clips\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.87\textwidth]{fig_confusion.pdf}
+\caption{Confusion matrices for the frozen checkpoint. (a) The archived
+frame-level split, in counts. (b) The cross-recording evaluation on nine
+recordings that were not used for training, row-normalised. The diagonal
+survives for indoor and vehicle; the outdoor row collapses onto indoor.}
+\label{fig:cm}
+\end{figure*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.82\columnwidth]{fig_clip_accuracy.pdf}
+\caption{Per-recording frame accuracy on the nine evaluation clips; the number
+above each bar is that accuracy, and outlined bars are recordings whose
+majority vote is wrong, labelled with the predicted class. Blue: indoor,
+green: outdoor, red: vehicle; the dotted line is chance.}
+\label{fig:clip}
+\end{figure}
+
+\subsection{The Constants, Not the Weights}
+P4 identifies the mechanism. The weights are held fixed and only the 960
+standardisation constants change. Estimated on the deployment recordings, they
+raise frame accuracy from 0.630 to 0.939 and clip accuracy to 9/9; estimated on
+one unlabelled recording per class---three 30~s clips, no labels, no gradient
+steps---they reach 0.889 and 6/6 on the other six recordings
+(Table~\ref{tab:protocol}, Fig.~\ref{fig:ablation}). Since the constants are
+fitted without labels, this is a calibration a field engineer can perform at
+installation. The control model supports the reading that the features are
+adequate: a multinomial logistic regression on the identical 960 standardized
+values, trained on eight recordings and tested on the ninth in each of nine
+folds, reaches 0.968 mean frame accuracy and 9/9 clips (per-fold range
+0.883--1.000). The archived convolutional model is therefore limited by what it
+learned from one recording per class and by the statistics it exported, not by
+the representation.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.92\columnwidth]{fig_ablation.pdf}
+\caption{Frame accuracy of the frozen weights under each intervention. Grey:
+the archived within-recording protocol. Red: cross-recording with the exported
+constants. Blue: recalibrating the constants, and the linear control.}
+\label{fig:ablation}
+\end{figure}
+
+\subsection{Noise Margin and Error Structure}
+P5 collapses the same checkpoint: at 20, 10 and 0~dB the model
+assigns all 8{,}145 frames to a single class, so accuracy equals that class
+prior (0.333) and macro F1 is 0.167. The mechanism is not numeric overflow---the
+standardised inputs stay inside the training range (median absolute $z$-score
+0.72 versus 0.55 for clean audio, 99th percentile 2.76 versus 2.46) and the 960
+exported standard deviations are all larger than 6---the checkpoint separates the
+classes by spectral detail that white noise removes. The error structure makes
+this operationally worse: misclassified frames carry 0.896 mean posterior
+confidence, 67\,\% of them exceed 0.9, and the dominant flow is outdoor to
+indoor (87.3\,\%) with vehicle to indoor second (20.1\,\%). A firmware that
+thresholds on confidence alone would therefore report many wrong scenes with
+high confidence; a rejection rule has to be trained, not added afterwards.
+
+\section{Discussion}
+\paragraph{Exported constants are a deployment parameter}
+The result of Section~V-C is the one most likely to change practice. A model
+released as ``weights plus a scaler'' silently carries the statistics of the
+recordings it was trained on; if the deployment domain differs, those constants
+shift the input distribution seen by the first convolution, and the loss cannot
+be recovered by more training on the old data. Re-estimating them at the
+installation site costs three 30~s recordings and no labels, and it recovered
+two thirds of the lost accuracy here. Reporting the front-end statistics as part
+of the deployed artifact---and reporting them separately from the weights---makes
+this visible to the next engineer.
+\paragraph{Report clips, not frames}
+The 36-point gap between 0.988 and 0.630 is a lower bound on the inflation for
+this model, because the evaluation recordings still come from the same three
+classes and the same microphone type. Reporting both numbers, with the split
+described by recording rather than by frame, costs a paragraph and removes the
+most common reason a reader cannot reproduce an audio result; fitting the
+standardiser inside the training fold is a one-line change.
+\paragraph{Where the energy goes}
+A 7{,}703-parameter model costs 30.09~KiB of ROM and 17.00~KiB of RAM, so for an
+always-on acoustic node the network is not the binding constraint: the front end
+(1024-point FFT every 32~ms) and the audio path are. Reporting MACC per frame
+together with the hop, as in Table~\ref{tab:layers}, converts a model budget into
+a rate (16.2~M MACC/s) that can be compared with the clock and current draw of a
+target part, which is the form a sensor-system designer needs.
+\paragraph{Threats to validity}
+Nine evaluation recordings from three classes bound the generalisation claim:
+a larger corpus with more cities, devices and mounting positions could raise P2
+and shrink the gap, and the same corpus would let the convolutional model be
+retrained under a group split, which the released artifacts do not permit
+because only three training recordings are documented. The linear control uses
+two or three recordings per class and is therefore not an equal-data comparison
+with the archived model; it bounds what the features support, not what the
+network could achieve. The noise sweep uses digital white noise, not recorded
+environmental noise, so it identifies the absence of a margin rather than
+predicting field accuracy. The 84-frame published matrix cannot be regenerated
+from the scripts, so P1 should be read as a reproduction of a published number,
+not of a protocol.
+
+\section{Reproducibility and Availability}
+The repository is organised so that every number in this paper can be
+regenerated from a clean checkout. \texttt{config/ears\_config.json} is the
+single source of truth for the design parameters (sample rate, framing, mel
+bands, optimiser settings); \texttt{src/python} holds preprocessing, training,
+evaluation, the INT8 exporter, the augmentation stage, the noise evaluation and
+the two audit scripts of this paper; \texttt{reproducibility-kit} holds the
+frozen Keras file (SHA-256 prefix \texttt{b3f2cce8d47cda5e}), the vendor report,
+the generated C sources including the standardiser (\texttt{3bf813bbe95867dc})
+and the nine evaluation recordings; \texttt{results/} holds the machine-readable
+audit and ablation output; \texttt{tests/} holds the unit tests that pin the
+framing arithmetic, the feature shape, the label mapping, the forward pass and
+the manuscript formalities; \texttt{paper/} holds this manuscript and the
+scripts that build its figures and bibliography from the artifacts. The audit,
+ablation and figure scripts require NumPy, SciPy, scikit-learn, librosa and
+h5py. The dataset used for the original training is distributed by Zenodo
+\cite{tutzenodo}, and the deployment tools are the vendor's
+\cite{stxcubeai,tflitequant}.
+
+\section{Conclusion}
+EARS is a small, complete and auditable answer to a question a sensor-system
+engineer asks before committing to a microphone-only node: what does a
+three-class acoustic scene classifier cost on a Cortex-M4, and how much of its
+accuracy survives recordings it has not seen? The cost is 30.09~KiB of flash,
+17.00~KiB of RAM plus 3.76~KiB of buffers and 517{,}361 MACC per frame. The
+accuracy that survives is 0.630 at frame level and 6/9 at clip level, against
+0.988 under the archived frame-level split, with no margin at all once white
+noise at 20~dB is added. Most of the loss is recoverable without retraining,
+because the 960 standardisation constants exported with the weights---not the
+weights themselves---carry the domain: recalibrating them on one unlabelled
+recording per class restores 0.889 and 6/6 clips, and a linear control shows the
+features support 0.968. The audit tool reproduces all of these numbers from the
+released artifacts without the legacy deep-learning stack, so reviewers and
+readers can check them, and the accompanying todo file lists the retraining and
+quantisation measurements that would lift the system from an audited baseline to
+a benchmark.
+
+\section*{Acknowledgment}
+The author thanks the STMicroelectronics tooling teams and the open-source
+maintainers of librosa, scikit-learn and TensorFlow Lite, on which the reference
+implementation depends.
+
+\section*{Statements}
+\noindent\textbf{Funding:} This research did not receive any specific grant from
+funding agencies in the public, commercial, or not-for-profit sectors.\\
+\noindent\textbf{Conflict of interest:} The author declares no competing
+interests.\\
+\noindent\textbf{Data availability:} The code, model artifacts and evaluation
+audio are available at \url{https://github.com/leemgs/iot-ears}; the source
+dataset for acoustic scenes is distributed by Zenodo \cite{tutzenodo}.\\
+\noindent\textbf{Declaration of generative AI use:} An AI assistant was used for
+language editing and LaTeX preparation of this manuscript. The author verified
+every number against the released artifacts and takes full responsibility for
+the content.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

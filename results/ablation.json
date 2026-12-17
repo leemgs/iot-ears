@@ -1,0 +1,193 @@
+{
+  "n_clips": 9,
+  "n_frames": 8145,
+  "files": [
+    "bus001.wav",
+    "bus002.wav",
+    "bus003.wav",
+    "home001.wav",
+    "home002.wav",
+    "home003.wav",
+    "park001.wav",
+    "park002.wav",
+    "park003.wav"
+  ],
+  "true_class": [
+    "vehicle",
+    "vehicle",
+    "vehicle",
+    "indoor",
+    "indoor",
+    "indoor",
+    "outdoor",
+    "outdoor",
+    "outdoor"
+  ],
+  "A1_aggregation": {
+    "majority_vote": {
+      "correct": 6,
+      "accuracy": 0.6666666666666666
+    },
+    "mean_posterior": {
+      "correct": 6,
+      "accuracy": 0.6666666666666666
+    },
+    "centre_frame": {
+      "correct": 6,
+      "accuracy": 0.6666666666666666
+    }
+  },
+  "A2_non_overlapping_frames": {
+    "stride": 33,
+    "frames_kept": 252,
+    "frames_per_clip": [
+      28,
+      28,
+      28,
+      28,
+      28,
+      28,
+      28,
+      28,
+      28
+    ],
+    "frame_accuracy": 0.6468253968253969,
+    "macro_f1": 0.596181308172893,
+    "clip_accuracy": 0.6666666666666666,
+    "confusion_matrix": [
+      [
+        82,
+        0,
+        2
+      ],
+      [
+        72,
+        12,
+        0
+      ],
+      [
+        15,
+        0,
+        69
+      ]
+    ]
+  },
+  "A2_overlapping_frames": {
+    "frames": 8145,
+    "frame_accuracy": 0.6297114794352363,
+    "macro_f1": 0.5759826905869289
+  },
+  "A3_scaler_provenance": {
+    "deployed_scaler": {
+      "frame_accuracy": 0.6297114794352363,
+      "macro_f1": 0.5759826905869289,
+      "clip_accuracy": 0.6666666666666666
+    },
+    "refit_on_evaluation_clips": {
+      "frame_accuracy": 0.9391037446286065,
+      "macro_f1": 0.9387210560619986,
+      "clip_accuracy": 1.0
+    },
+    "mean_abs_z_deployed": 0.7122441769317159,
+    "mean_abs_z_refit": 0.7994715916344286
+  },
+  "A4_control_linear_model": {
+    "model": "multinomial logistic regression, 960 log-mel features, C=1.0",
+    "protocol": "leave-one-recording-out (9 folds)",
+    "frame_accuracy_mean": 0.9684468999386127,
+    "frame_accuracy_per_fold": [
+      1.0,
+      0.8828729281767956,
+      0.9668508287292817,
+      0.980110497237569,
+      1.0,
+      1.0,
+      0.8994475138121547,
+      1.0,
+      0.9867403314917127
+    ],
+    "clip_accuracy": 1.0,
+    "clip_correct": 9
+  },
+  "A5_error_structure": {
+    "confusion_matrix": [
+      [
+        2620,
+        0,
+        95
+      ],
+      [
+        2369,
+        340,
+        6
+      ],
+      [
+        546,
+        0,
+        2169
+      ]
+    ],
+    "outdoor_predicted_as_indoor_fraction": 0.8725598526703499,
+    "indoor_predicted_as_vehicle_fraction": 0.034990791896869246,
+    "vehicle_predicted_as_indoor_fraction": 0.2011049723756906,
+    "mean_confidence_correct": 0.9582345742576511,
+    "mean_confidence_wrong": 0.8958788790732067,
+    "overconfidence_rate": 0.6684350132625995,
+    "per_class": {
+      "indoor": {
+        "precision": 0.47335140018066846,
+        "recall": 0.9650092081031307,
+        "f1": 0.6351515151515151,
+        "support": 2715
+      },
+      "outdoor": {
+        "precision": 1.0,
+        "recall": 0.1252302025782689,
+        "f1": 0.2225859247135843,
+        "support": 2715
+      },
+      "vehicle": {
+        "precision": 0.9555066079295155,
+        "recall": 0.7988950276243094,
+        "f1": 0.870210631895687,
+        "support": 2715
+      }
+    }
+  },
+  "A6_calibration_one_clip_per_class": {
+    "calibration_clips": [
+      "bus001.wav",
+      "home001.wav",
+      "park001.wav"
+    ],
+    "test_clips": [
+      "bus002.wav",
+      "bus003.wav",
+      "home002.wav",
+      "home003.wav",
+      "park002.wav",
+      "park003.wav"
+    ],
+    "test_frames": 5430,
+    "frame_accuracy": 0.8887661141804788,
+    "macro_f1": 0.8868265241989236,
+    "clip_accuracy": 1.0,
+    "confusion_matrix": [
+      [
+        1696,
+        27,
+        87
+      ],
+      [
+        19,
+        1791,
+        0
+      ],
+      [
+        408,
+        63,
+        1339
+      ]
+    ]
+  }
+}
