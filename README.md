@@ -32,7 +32,7 @@ format):
 
 | Document | Purpose |
 |---|---|
-| `paper/main.pdf`, `paper/main.tex`, `paper/refs.bib`, `paper/build.sh` | manuscript (IEEEtran, journal mode) |
+| `paper/main.pdf`, `paper/main.tex`, `paper/refs.bib`, `paper/build.sh` | manuscript (official IEEE Sensors Journal LaTeX template: `ieeecolor.cls` + `jsen.sty`, journal mode) |
 | `JOURNAL_SELECTION.md` | journal choice with the official fee/page evidence |
 | `REVIEWER_ACCEPT_TODO.md` | P0/P1/P2 list of author-only actions before submission |
 | `results/artifact_verification.json`, `results/ablation.json` | machine-readable audit output |

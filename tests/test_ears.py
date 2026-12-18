@@ -169,6 +169,21 @@ def test_manuscript_formalities():
         assert statement in tex
 
 
+def test_manuscript_uses_official_jsen_template():
+    """Sensors-119911-2026 was returned for not using the official JSEN template."""
+    paper = ROOT / 'paper'
+    tex = (paper / 'main.tex').read_text()
+    assert r'\documentclass[journal,twoside,web]{ieeecolor}' in tex
+    assert r'\usepackage{jsen}' in tex
+    assert r'\IEEEtitleabstractindextext' in tex
+    assert r'\begin{wrapfigure}' in tex
+    assert 'graphical_abstract.png' in tex
+    assert tex.index('graphical_abstract.png') < tex.index(r'\begin{abstract}')
+    for name in ('ieeecolor.cls', 'jsen.sty', 'LOGO-jsen-web.eps',
+                 'LOGO-jsen-web-eps-converted-to.pdf'):
+        assert (paper / name).is_file(), f'template file {name} is missing'
+
+
 def test_every_bib_entry_is_cited_and_has_an_identifier():
     tex = (ROOT / 'paper' / 'main.tex').read_text()
     bib = (ROOT / 'paper' / 'refs.bib').read_text()

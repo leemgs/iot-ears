@@ -1,7 +1,16 @@
-\documentclass[journal,10pt]{IEEEtran}
+% IEEE Sensors Journal official LaTeX template (ieeecolor + jsen), downloaded
+% from the IEEE Template Selector: IEEE Sensors Journal -> Original research
+% and Brief -> LaTeX (IEEE-JSEN-LaTeX-template-202405.zip). ieeecolor.cls,
+% jsen.sty and LOGO-jsen-web.eps are the unmodified template files; the header
+% logo PDF next to them is the same LOGO-jsen-web.eps converted ahead of time
+% because the build host has no ghostscript.
+\documentclass[journal,twoside,web]{ieeecolor}
+\usepackage{jsen}
 \usepackage{cite}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{wrapfig}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{url}
@@ -12,24 +21,31 @@
 
 \graphicspath{{figures/}}
 
+\markboth{\journalname, VOL. XX, NO. XX, XXXX 2026}%
+{Lim: EARS --- Reproducible ASC on a Cortex-M4 IoT Node and a Protocol Audit}
+
+\definecolor{abstractbg}{rgb}{0.89804,0.94510,0.83137}
+\setlength{\fboxrule}{0pt}
+\setlength{\fboxsep}{0pt}
+
 \begin{document}
 
 \title{EARS: A Reproducible Reference Pipeline and a Protocol Audit for Three-Class Acoustic Scene Classification on a Cortex-M4 IoT Node}
 
-\author{Geunsik Lim% <-this % stops a space
-\thanks{Manuscript received December 18, 2026.}%
+\author{Geunsik Lim
+\thanks{Manuscript received December 18, 2026.}
 \thanks{The author is with Samsung Electronics, Suwon 16677, Republic of Korea
-(e-mail: leemgs@gmail.com).}%
+(e-mail: leemgs@gmail.com).}
 \thanks{The reference implementation, the frozen model artifacts, the audit
 scripts and the figures of this paper are available at
-\url{https://github.com/leemgs/iot-ears}.}%
-}
+\url{https://github.com/leemgs/iot-ears}.}}
 
-\markboth{IEEE SENSORS JOURNAL, VOL.~XX, NO.~XX, 2026}%
-{Lim: EARS --- Reproducible ASC on a Cortex-M4 IoT Node and a Protocol Audit}
-
-\maketitle
-
+\IEEEtitleabstractindextext{%
+\fcolorbox{abstractbg}{abstractbg}{%
+\begin{minipage}{\textwidth}%
+\begin{wrapfigure}[12]{r}{3in}%
+\includegraphics[width=3in]{graphical_abstract.png}%
+\end{wrapfigure}%
 \begin{abstract}
 Microphone-only context sensing lets a battery-powered IoT node decide whether
 it is indoors, outdoors or in a vehicle without a camera, a radio link or a
@@ -55,10 +71,12 @@ parameter, not a training leftover.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Acoustic scene classification, TinyML, embedded sensing, STM32, deployment
-budget, domain calibration, reproducibility, evaluation protocol, log-mel
-features.
+Acoustic scene classification, deployment budget, domain calibration, embedded
+sensing, evaluation protocol, log-mel features, reproducibility, STM32, TinyML.
 \end{IEEEkeywords}
+\end{minipage}}}
+
+\maketitle
 
 \section{Introduction}
 \IEEEPARstart{A}{lways-on} acoustic context---whether the listener is indoors,
@@ -532,5 +550,15 @@ the content.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
+
+\begin{IEEEbiographynophoto}{Geunsik Lim}
+received the Ph.D. degree in information and communication engineering from
+Sungkyunkwan University, Suwon, Republic of Korea. He is currently a software
+engineer and researcher with Samsung Electronics, Suwon, Republic of Korea,
+working on embedded platforms, operating systems, and on-device AI. His
+research interests include system software for mobile and IoT devices, memory
+management, scheduling, and reproducible evaluation of edge machine-learning
+deployments.
+\end{IEEEbiographynophoto}
 
 \end{document}

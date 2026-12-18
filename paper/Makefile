@@ -12,7 +12,7 @@ MAIN      = main
 
 all: $(MAIN).pdf
 
-$(MAIN).pdf: $(MAIN).tex refs.bib figures/fig_loss.pdf figures/fig_confusion.pdf figures/fig_clip_accuracy.pdf
+$(MAIN).pdf: $(MAIN).tex refs.bib ieeecolor.cls jsen.sty LOGO-jsen-web.eps LOGO-jsen-web-eps-converted-to.pdf figures/fig_loss.pdf figures/fig_confusion.pdf figures/fig_clip_accuracy.pdf figures/fig_ablation.pdf figures/graphical_abstract.png
 	$(TEX) -interaction=nonstopmode -halt-on-error $(MAIN).tex > pass1.log 2>&1 || (tail -40 pass1.log; exit 1)
 	$(BIBTEX) $(MAIN) > bib.log 2>&1 || (tail -40 bib.log; exit 1)
 	$(TEX) -interaction=nonstopmode -halt-on-error $(MAIN).tex > pass2.log 2>&1 || (tail -40 pass2.log; exit 1)

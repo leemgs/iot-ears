@@ -5,10 +5,17 @@ Checks, all of them against the actual PDF (not against the LaTeX source):
 
 1. Layout
    * every text block, vector drawing and raster image lies inside the printing
-     margins of the page;
+     margins of the page (the official IEEE Sensors Journal ieeecolor + jsen
+     template draws the first-page header rule and page number out to x = 570
+     by design; only that header band is allowed past the 563 pt body edge);
    * no content crosses the column gutter except genuine full-width floats
      (figures/tables spanning both columns are allowed and counted separately);
-   * ``Overfull \\hbox`` count in the LaTeX log is zero.
+   * ``Overfull \\hbox`` count from the manuscript content in the LaTeX log is
+     zero. The unmodified ieeecolor.cls output routine emits the same three
+     fixed notices (221.2 pt, 49.8 pt and 9.6 pt, all ``while \\output is
+     active``) in the official JSEN template sample; they are recorded
+     separately as ``template_output_notices`` rather than counted as content
+     overflow.
 
 2. Journal compliance (IEEE Sensors Journal guide for authors)
    * total published pages <= 8 (the free-page allowance);
@@ -32,13 +39,18 @@ import re
 import sys
 from pathlib import Path
 
-# IEEEtran journal, letter paper, as produced by this document: body text
-# occupies x in [49, 563] with two columns split by a 12 pt gutter; running
-# heads sit at y ~ 26 and page numbers at y ~ 748.
+# IEEE Sensors Journal official template (ieeecolor.cls + jsen.sty), letter
+# paper: body text occupies x in [49, 563] with two columns split by a 12 pt
+# gutter; running heads sit at y ~ 26 and page numbers at y ~ 748. The template
+# class draws the first-page header rule and page number to x = 570 and the
+# top rule at y = 36 (measured on the official jsen.pdf sample: bbox right edge
+# 570.0), so page 1's header band is allowed up to FIRST_HEADER_MAX_X.
 PAGE_W, PAGE_H = 612.0, 792.0
 MARGIN_L, MARGIN_R = 49.0, 563.0
 TOP_LIMIT, BOTTOM_LIMIT = 20.0, 760.0
 GUTTER_L, GUTTER_R = 300.0, 312.0
+FIRST_HEADER_MAX_X = 571.0
+FIRST_HEADER_MAX_Y = 45.0
 TOL = 1.5
 
 FREE_PAGES = 8
@@ -81,6 +93,10 @@ def check_layout(pdf_path: Path) -> dict:
         for kind, (x0, y0, x1, y1) in items:
             left = x0 < MARGIN_L - TOL
             right = x1 > MARGIN_R + TOL
+            # Official JSEN template first-page header rule and page number.
+            if (pno == 1 and right and y1 <= FIRST_HEADER_MAX_Y
+                    and y0 >= TOP_LIMIT - TOL and x1 <= FIRST_HEADER_MAX_X + TOL):
+                right = False
             top = y0 < TOP_LIMIT - TOL
             bottom = y1 > BOTTOM_LIMIT + TOL
             spans_gutter = x0 < GUTTER_L and x1 > GUTTER_R
@@ -116,8 +132,16 @@ def log_counts(log_path: Path | None) -> dict:
         return {'overfull': None, 'underfull': None, 'undefined': None,
                 'note': 'log not provided'}
     text = log_path.read_text(errors='replace')
+    overfull_lines = re.findall(r'^Overfull \\[hv]box.*$', text, re.M)
+    # The ieeecolor.cls output routine (header/footer boxes) always reports
+    # these on the official JSEN template sample as well; keep them apart from
+    # manuscript content overflow.
+    template_notices = [ln for ln in overfull_lines if 'while \\output is active' in ln]
+    content_overfull = [ln for ln in overfull_lines if 'while \\output is active' not in ln]
     return {
-        'overfull': len(re.findall(r'^Overfull \\[hv]box', text, re.M)),
+        'overfull': len(content_overfull),
+        'template_output_notices': len(template_notices),
+        'template_output_notice_lines': template_notices,
         'underfull': len(re.findall(r'^Underfull \\[hv]box', text, re.M)),
         'undefined': len(re.findall(r'undefined (?:references|citations)', text)),
         'multiply_defined': len(re.findall(r'multiply defined', text)),
@@ -219,7 +243,8 @@ def main() -> int:
     print(f'layout: {len(layout["violations"])} margin violation(s), '
           f'{layout["full_width_spans"]} full-width span(s) on page(s) {layout["full_width_pages"]}')
     print(f'log: overfull={logs["overfull"]} undefined={logs["undefined"]} '
-          f'underfull={logs["underfull"]}')
+          f'underfull={logs["underfull"]} '
+          f'(template output notices: {logs.get("template_output_notices", 0)})')
     print(f'text: abstract={text["abstract_words"]} words, keywords={text["keyword_count"]}, '
           f'references={text["references"]}')
     for v in layout['violations'][:20]:

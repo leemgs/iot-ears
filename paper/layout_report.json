@@ -18,19 +18,23 @@
       792.0
     ],
     "violations": [],
-    "full_width_spans": 5,
+    "full_width_spans": 32,
     "full_width_pages": [
       1,
-      5
+      2,
+      3,
+      4,
+      5,
+      6
     ],
     "per_page": [
       {
         "page": 1,
         "content_bbox": [
           49.0,
-          25.9,
-          563.0,
-          748.3
+          25.2,
+          570.0,
+          749.9
         ],
         "violations": 0
       },
@@ -38,9 +42,9 @@
         "page": 2,
         "content_bbox": [
           49.0,
-          25.9,
+          26.1,
           563.0,
-          748.3
+          749.9
         ],
         "violations": 0
       },
@@ -48,9 +52,9 @@
         "page": 3,
         "content_bbox": [
           49.0,
-          25.9,
+          26.1,
           563.0,
-          748.3
+          749.9
         ],
         "violations": 0
       },
@@ -58,9 +62,9 @@
         "page": 4,
         "content_bbox": [
           49.0,
-          25.9,
+          26.1,
           563.0,
-          748.3
+          749.9
         ],
         "violations": 0
       },
@@ -68,9 +72,9 @@
         "page": 5,
         "content_bbox": [
           49.0,
-          25.9,
+          26.1,
           563.0,
-          748.3
+          749.9
         ],
         "violations": 0
       },
@@ -78,9 +82,9 @@
         "page": 6,
         "content_bbox": [
           49.0,
-          25.9,
+          26.1,
           563.0,
-          747.8
+          749.4
         ],
         "violations": 0
       }
@@ -88,24 +92,30 @@
   },
   "log": {
     "overfull": 0,
-    "underfull": 8,
+    "template_output_notices": 3,
+    "template_output_notice_lines": [
+      "Overfull \\hbox (221.20007pt too wide) has occurred while \\output is active",
+      "Overfull \\hbox (49.79993pt too wide) has occurred while \\output is active",
+      "Overfull \\vbox (9.6295pt too high) has occurred while \\output is active [1{/workspace/.TinyTeX/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/workspace/.TinyTeX/texmf-dist/fonts/enc/dvips/base/8r.enc} <./LOGO-jsen-web-eps-converted-to.pdf> <./figures/graphical_abstract.png>]"
+    ],
+    "underfull": 9,
     "undefined": 0,
     "multiply_defined": 0,
     "float_lost": 0
   },
   "text": {
-    "abstract_words": 250,
+    "abstract_words": 249,
     "abstract_ok": true,
     "keywords": [
       "Acoustic scene classification",
-      "TinyML",
-      "embed-\nded sensing",
-      "STM32",
       "deployment budget",
       "domain calibration",
+      "embedded sensing",
+      "evaluation\nprotocol",
+      "log-mel features",
       "reproducibility",
-      "evaluation protocol",
-      "log-mel features."
+      "STM32",
+      "TinyML."
     ],
     "keyword_count": 9,
     "references": 27,
