@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/repo-logo.svg" alt="iot-ears logo" width="100%">
+</p>
+
 
 # EARS – Edge Acoustic Recognition System (ASC for IoT)
 
