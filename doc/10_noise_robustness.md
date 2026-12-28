@@ -4,7 +4,7 @@
 학습된 모델의 잡음 환경 성능을 SNR(dB)별로 측정합니다.
 
 ```bash
-python -m src.python.eval_noise \
+python src/python/eval_noise.py \
   --dataset_dir examples/Dataset \
   --meta TrainSet.txt \
   --model Output/model.h5 \

@@ -10,7 +10,7 @@
 
 사용 예시:
 ```bash
-python -m src.python.preprocess_aug \
+python src/python/preprocess_aug.py \
   --dataset_dir examples/Dataset \
   --meta TrainSet.txt \
   --out_dir OutputAug \

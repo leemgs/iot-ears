@@ -57,7 +57,8 @@ cd paper && ./build.sh --check   # builds main.pdf, then checks pages/margins/Ov
 python3 -m pytest tests -q       # unit tests for the pipeline contracts and the manuscript
 ```
 
-The verification scripts need no TensorFlow: `verify_artifacts.py` reimplements
+Several tests need librosa and h5py; kit-dependent tests are skipped when
+`reproducibility-kit/` is absent. The verification scripts need no TensorFlow: `verify_artifacts.py` reimplements
 the frozen inference chain in NumPy straight from the archived HDF5 weights.
 
 ---
@@ -89,7 +90,7 @@ pip install -r requirements.txt
 ### 2) Preprocess Audio (Log-Mel, Standardization, Split)
 
 ```bash
-python -m src.python.preprocess \
+python src/python/preprocess.py \
   --dataset_dir examples/Dataset \
   --meta TrainSet.txt \
   --out_dir Output
@@ -98,7 +99,7 @@ python -m src.python.preprocess \
 ### 3) Train the CNN Model
 
 ```bash
-python -m src.python.train \
+python src/python/train.py \
   --in_dir Output \
   --epochs 30 \
   --batch_size 500 \
@@ -109,13 +110,13 @@ python -m src.python.train \
 ### 4) Evaluate the Model & Generate Confusion Matrix
 
 ```bash
-python -m src.python.evaluate --in_dir Output
+python src/python/evaluate.py --in_dir Output
 ```
 
 ### 5) Export to TensorFlow Lite (INT8 Quantized)
 
 ```bash
-python -m src.python.export_tflite --in_dir Output
+python src/python/export_tflite.py --in_dir Output
 ```
 
 ### 6) (Manual) Convert to STM32 C Code
@@ -133,20 +134,26 @@ Refer to `doc/07_export_deploy.md` and `stm32/README.md` for deployment checklis
 
 ```
 src/python/
-  preprocess.py         # Framing → Log-Mel → Standardize → Split → Save CSV
+  preprocess.py         # Framing → Log-Mel → Standardize → Split → Save CSV (+ scaler.npz)
+  preprocess_aug.py     # Same, with waveform augmentation (noise/pitch/stretch/shift)
   train.py              # Keras 2.2.4 + TF 1.14 training, saves model.h5
-  evaluate.py           # Test set accuracy + confusion matrix visualization
-  export_tflite.py      # INT8 post-training quantization
+  evaluate.py           # Test set accuracy + confusion matrix (confusion_matrix.png, test_metrics.json)
+  export_tflite.py      # INT8 post-training quantization → model.tflite
+  eval_noise.py         # Accuracy under SNR conditions
   verify_artifacts.py   # NumPy-only audit of the archived checkpoint (no TensorFlow)
   audit_ablation.py     # Aggregation / frame-independence / calibration / control ablations
-  utils/audio.py        # Audio processing helpers (Librosa)
+  tools/make_trainset.py  # Build TrainSet.txt from <dataset_dir>/<fine_label>/*.wav
+  utils/audio.py        # Audio loading + fine-label → {indoor, outdoor, vehicle} mapping (Librosa)
+  utils/augment.py      # Waveform augmentation helpers
   utils/io.py           # CSV/NPY/Path handling helpers
 
+config/ears_config.json # Central parameters (audio, framing, features, training, labels)
 doc/                    # Step-by-step documentation (Korean)
 stm32/                  # STM32Cube.AI deployment notes
+reproducibility-kit/    # Archived model (.h5), STM32Cube.AI-generated C code, 9 evaluation clips, original scripts
 examples/Dataset/       # Place your .wav files here + TrainSet.txt
-scripts/                # Environment setup scripts
-paper/                  # Manuscript (main.tex), references, figures, Makefile
+scripts/                # Conda environment setup
+paper/                  # Manuscript (main.tex), references, figures, Makefile, build.sh
 tests/                  # Unit tests (pytest)
 tools/                  # Figure builder, reference verifier, layout/compliance checker
 results/                # Audit output (JSON)
@@ -166,13 +173,13 @@ All official parameters are defined in `config/ears_config.json`.
 Scripts accept a `--config` argument to override defaults easily:
 
 ```bash
-python -m src.python.preprocess \
+python src/python/preprocess.py \
   --dataset_dir examples/Dataset \
   --meta TrainSet.txt \
   --out_dir Output \
   --config config/ears_config.json
 
-python -m src.python.train \
+python src/python/train.py \
   --in_dir Output \
   --config config/ears_config.json
 ```
@@ -185,7 +192,7 @@ If your dataset is organized as `<dataset_dir>/<fine_label>/*.wav`,
 you can auto-generate `TrainSet.txt` with:
 
 ```bash
-python -m src.python.tools.make_trainset \
+python src/python/tools/make_trainset.py \
   --dataset_dir examples/Dataset \
   --out examples/Dataset/TrainSet.txt
 ```
@@ -197,7 +204,7 @@ python -m src.python.tools.make_trainset \
 Expand the training set with waveform-level augmentation:
 
 ```bash
-python -m src.python.preprocess_aug \
+python src/python/preprocess_aug.py \
   --dataset_dir examples/Dataset \
   --meta TrainSet.txt \
   --out_dir OutputAug \
@@ -207,7 +214,7 @@ python -m src.python.preprocess_aug \
   --shift_ratio 0.1 \
   --config config/ears_config.json
 
-python -m src.python.train \
+python src/python/train.py \
   --in_dir OutputAug \
   --config config/ears_config.json
 ```
@@ -219,7 +226,7 @@ python -m src.python.train \
 Test the trained model’s robustness under various SNR conditions:
 
 ```bash
-python -m src.python.eval_noise \
+python src/python/eval_noise.py \
   --dataset_dir examples/Dataset \
   --meta TrainSet.txt \
   --model Output/model.h5 \
@@ -235,6 +242,7 @@ python -m src.python.eval_noise \
 
 * The pipeline is optimized for embedded deployment, especially STM32 microcontrollers.
 * For best results, review the hardware-specific optimization checklist before deployment.
-* All steps are reproducible and can be automated through `Makefile` or shell scripts for CI/CD integration.
+* The training pipeline (`train.py`, `evaluate.py`, `export_tflite.py`) targets the pinned TF 1.14 / Keras 2.2.4 stack in `requirements.txt` (Python 3.7); the audit scripts do not need TensorFlow.
+* `paper/Makefile` (`make`, `make check`, `make figures`, `make clean`) mirrors `paper/build.sh` for the manuscript.
 
 ---
