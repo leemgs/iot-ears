@@ -18,6 +18,13 @@ def logmel(frame, sr=16000, n_mels=30, n_fft=1024, hop_length=512):
     S = S / (S.max() + 1e-9)
     return librosa.power_to_db(S, top_db=80.0)
 
+def feature_params(cfg=None):
+    """Return (sample_rate, n_mels, n_fft, hop_length); defaults when cfg is None."""
+    cfg = cfg or {}
+    sr = cfg.get('audio', {}).get('sample_rate', 16000)
+    fm = cfg.get('features', {})
+    return sr, fm.get('n_mels', 30), fm.get('n_fft', 1024), fm.get('hop_length', 512)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--config', help='JSON config path (overrides defaults)')
@@ -56,12 +63,8 @@ def main():
 
     # Extract Log-Mel features per frame
     feats = []
+    sr, n_mels, n_fft, hop = feature_params(cfg)
     for i in tqdm(range(len(x_frames)), desc="Log-Mel"):
-        sr = cfg.get('audio',{}).get('sample_rate',16000) if cfg else 16000
-        fm = cfg.get('features',{})
-        n_mels = fm.get('n_mels',30) if cfg else 30
-        n_fft = fm.get('n_fft',1024) if cfg else 1024
-        hop = fm.get('hop_length',512) if cfg else 512
         feats.append(logmel(x_frames[i], sr=sr, n_mels=n_mels, n_fft=n_fft, hop_length=hop))
     feats = np.asarray(feats)  # (N, 30, 32)
 

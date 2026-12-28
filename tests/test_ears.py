@@ -193,3 +193,14 @@ def test_every_bib_entry_is_cited_and_has_an_identifier():
         assert key in tex, f'{key} is never cited'
         entry = bib.split('{' + key + ',', 1)[1].split('\n@', 1)[0]
         assert re.search(r'\b(doi|eprint|howpublished|url)\s*=', entry), f'{key} has no identifier'
+
+
+def test_preprocess_feature_params_without_config():
+    # Regression: preprocess.py crashed with AttributeError ('NoneType' has no
+    # attribute 'get') when run without --config, as in the README quickstart.
+    for mod in ('librosa', 'sklearn', 'tqdm'):
+        pytest.importorskip(mod)
+    import preprocess
+    assert preprocess.feature_params(None) == (16000, 30, 1024, 512)
+    cfg = json.loads((ROOT / 'config' / 'ears_config.json').read_text())
+    assert preprocess.feature_params(cfg) == (16000, 30, 1024, 512)
