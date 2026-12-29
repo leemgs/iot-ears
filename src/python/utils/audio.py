@@ -17,7 +17,7 @@ def load_list(meta_path):
             ln = ln.strip()
             if not ln or ln.startswith('#'):
                 continue
-            parts = ln.split()
+            parts = ln.rsplit(None, 1)
             if len(parts) != 2:
                 raise ValueError("Each line must be '<path> <label>'")
             lines.append((parts[0], parts[1]))

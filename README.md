@@ -78,7 +78,8 @@ pip install -r requirements.txt
 ### 1) Prepare the Dataset
 
 * Place your audio files under `examples/Dataset/`
-* Create a metadata file `TrainSet.txt` with lines in the format:
+* Create a metadata file `TrainSet.txt` with lines in the format
+  (paths may contain spaces; the last whitespace-separated token is the label):
   `<path> <label>`
   Example:
 

@@ -18,6 +18,8 @@ def main():
             if not fname.lower().endswith('.wav'):
                 continue
             full = os.path.join(lpath, fname)
+            if not os.path.isfile(full):
+                continue
             if args.rel_base:
                 try:
                     rel = os.path.relpath(full, args.rel_base)
@@ -25,6 +27,10 @@ def main():
                     rel = full
             else:
                 rel = os.path.relpath(full, args.dataset_dir)
+            if (not label or any(c.isspace() for c in label) or
+                    rel.startswith('#') or rel != rel.strip() or
+                    any(c in rel for c in '\r\n')):
+                raise SystemExit(f"Path or label cannot be represented in TrainSet.txt: {full!r}")
             lines.append(f"{rel} {label}")
 
     if not lines:
