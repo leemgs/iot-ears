@@ -16,7 +16,7 @@
 | P0-3 | **INT8 양자화 정확도 비교** | 노드에서 실제로 도는 것은 Keras 파일이 아니라 INT8 그래프. 현재 미측정 | `export_tflite.py`로 만든 `model.tflite`를 `tf.lite.Interpreter`로 실행해 **동일 프레임**(8,145개)에서 float 대비 정확도·macro F1 차이를 표로 제시. 차이 2%p 이내면 통과, 초과 시 양자화 인지 학습(QAT) 검토 | §III-C, §V 표 추가 |
 | P0-4 | **온디바이스 지연·소비전류 실측** | MACC(517,361/프레임)만으로는 “상시 동작 가능”을 주장할 수 없음 | B-L475E-IOT01A에서 ① 프레임 1회 추론 시간(µs, 100회 평균·표준편차), ② 프레임 주기 32 ms 대비 CPU 점유율, ③ 추론 구간 평균 소비전류(mA) 측정. 측정 조건(클록, 전압, `-Os`) 명기 | §V 새 소절 “On-device cost”, §VI-c |
 | P0-5 | **학습 데이터 3개 녹음 공개 여부** | 원고가 “3개 녹음, 2,715프레임”을 전제로 하는데 저장소에는 평가용 9개만 있음 | ① 학습용 3개 wav를 저장소에 추가(라이선스 확인) 또는 ② Zenodo/TUT에서 재구성하는 스크립트와 체크섬 제공 | §VII, Data availability |
-| P0-6 | **소속·게재 승인 확인** | 원고 표제에 Samsung Electronics 소속 표기. 사내 규정상 게재 승인 필요할 수 있음 | 소속 표기 유지/변경 결정 + 필요 시 사내 게재 승인 취득. 승인 전에는 소속을 “Independent Researcher”로 임시 표기 | title block |
+| P0-6 | **소속 확정 (닫힘, 2026-12-31)** | 원고 표제 소속을 **Sungkyunkwan University, Suwon, Republic of Korea** / **leemgs@g.skku.edu**로 확정 | 반영 완료: `paper/main.tex` `\thanks` 및 저자 bio를 SKKU로 수정하고 `main.pdf` 재빌드(6쪽). 편집실 정정 요청은 별도 메일 초안으로 진행 | title block |
 
 ## P1 — 리비전 단계에서 보완 (리뷰어가 요구할 가능성 높음)
 
