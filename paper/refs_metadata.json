@@ -84,12 +84,12 @@
     "type": "journal-article"
   },
   {
-    "key": "choi2022comparative",
+    "key": "ananya2021comparative",
     "doi": "10.1007/978-3-030-89817-5_6",
     "title": "A Comparative Study on Approaches to Acoustic Scene Classification Using CNNs",
-    "venue": "Lecture Notes in Computer Science",
+    "venue": "Advances in Computational Intelligence (MICAI 2021), Lecture Notes in Computer Science",
     "year": 2021,
-    "volume": "",
+    "volume": "13067",
     "issue": "",
     "pages": "81-91",
     "authors": "Ananya, I. J. and Suad, S. and Choudhury, S. H. and Khan, M. A.",

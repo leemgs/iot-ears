@@ -72,7 +72,7 @@ J.~Lin, L.~Zhu, W.~M. Chen, W.~C. Wang, and S.~Han, ``{Tiny Machine Learning: Pr
 A.~Mesaros, T.~Heittola, and T.~Virtanen, ``{TUT Acoustic scenes 2016, Development dataset},'' Zenodo, \url{https://zenodo.org/records/45739}, 2016, doi:10.5281/zenodo.45739, accessed 18 Dec. 2026.
 
 \bibitem{ananya2021comparative}
-I.~J. Ananya, S.~Suad, S.~H. Choudhury, and M.~A. Khan, ``{A Comparative Study on Approaches to Acoustic Scene Classification Using CNNs},'' \emph{Lecture Notes in Computer Science}, pp. 81--91, 2021.
+I.~J. Ananya, S.~Suad, S.~H. Choudhury, and M.~A. Khan, ``{A Comparative Study on Approaches to Acoustic Scene Classification Using CNNs},'' in \emph{{Advances in Computational Intelligence (MICAI 2021), Lecture Notes in Computer Science}}, vol. 13067.\hskip 1em plus 0.5em minus 0.4em\relax Springer, 2021, pp. 81--91.
 
 \bibitem{mesaros2016metrics}
 A.~Mesaros, T.~Heittola, and T.~Virtanen, ``{Metrics for Polyphonic Sound Event Detection},'' \emph{Applied Sciences}, vol.~6, no.~6, p. 162, 2016.

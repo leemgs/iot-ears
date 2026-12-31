@@ -28,7 +28,7 @@ ITEMS = [
     ('hershey2017cnn', 'crossref', 'CNN architectures for large-scale audio classification'),
     ('piczak2015esc', 'crossref', 'Environmental sound classification with convolutional neural networks'),
     ('salamon2017augment', 'crossref', 'Deep convolutional neural networks and data augmentation for environmental sound classification'),
-    ('choi2022comparative', 'doi', '10.1007/978-3-030-89817-5_6'),
+    ('ananya2021comparative', 'doi', '10.1007/978-3-030-89817-5_6'),
     ('banbury2021mlperftiny', 'arxiv', '2106.07597'),
     ('lin2020mcunet', 'arxiv', '2007.10319'),
     ('david2021tflm', 'arxiv', '2010.08678'),
