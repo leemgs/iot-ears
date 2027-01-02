@@ -1,5 +1,65 @@
 # Reference Audit — `leemgs/iot-ears` manuscript (2026-12-31)
 
+> **What this page gives you:** a live, field-by-field check of all 27 references in the EARS manuscript (`paper/refs.bib` → `paper/main.pdf`) — all real and verified, one entry corrected, and eight notes for the author.
+
+## At a glance
+
+| Metric | Value | Source |
+|---|---|---|
+| 📚 Bib entries checked | **27** (27 distinct cited keys, 0 uncited, 0 missing) | §1 Audit summary |
+| ✅ Verified as real, existing works | **27 / 27** | §1 |
+| ✅ OK (incl. 1 bot-blocked URL confirmed manually) | **21** (산출) | counted from §3 rows |
+| 🟦 OK* — match plus a note | **5** (산출) | counted from §3 rows |
+| 🛠️ Fixed | **1** (`ananya2021comparative`) | §1, §2.1 |
+| ❌ Fabricated · retracted | **0 · 0** | §1 |
+| 🔗 Identifier types | 16 DOI · 6 arXiv eprint · 5 URL | §1 |
+| 📄 Rebuilt PDF | **6** pages (allowance 8), `build.sh --check` PASS | §5 |
+| ⚠️ Author-decision notes | **8** (산출) | counted from §4 list |
+
+> [!NOTE]
+> Values marked (산출) were counted directly from this file's own rows (§3 table, §4 list); every other value is quoted from §1 or §5. Audit date 2026-12-31 (KST).
+
+### Verification outcome by category
+
+```mermaid
+pie showData title Outcome of the 27 references (counted from §3 rows)
+    "OK" : 20
+    "OK - bot-blocked URL, confirmed manually" : 1
+    "OK* - match plus a note" : 5
+    "FIXED" : 1
+```
+
+### Identifier mix
+
+```mermaid
+pie showData title How the 27 entries are identified (from §1)
+    "DOI" : 16
+    "arXiv eprint" : 6
+    "URL" : 5
+```
+
+### How the audit was run
+
+```mermaid
+flowchart LR
+    A["27 entries<br/>paper/refs.bib"] --> B["Crossref REST<br/>by DOI"]
+    B --> C["OpenAlex<br/>is_retracted"]
+    C --> D["arXiv API<br/>6 preprints"]
+    D --> E["doi.org resolution<br/>+ publisher / project pages"]
+    E --> F["tools/verify_references.py<br/>27 / 27 pass"]
+    F --> G{"Field mismatch?"}
+    G -- "1 entry" --> H["Fix ananya2021comparative<br/>+ stale key in tooling"]
+    G -- "26 entries" --> I["OK / OK* with note"]
+    H --> J["paper/build.sh --check<br/>6 pages, 0 undefined"]
+    I --> J
+```
+
+> [!TIP]
+> The full 27-row verification table in §3 is folded — expand it, or search for the bib key.
+
+---
+
+
 Scope: `paper/refs.bib`, `paper/main.tex` (`\cite` keys), `paper/main.bbl`, `paper/main.pdf`.
 Baseline commit: `41936482b152d70d06115241e0483b93e986a8a4` (main).
 
@@ -66,6 +126,10 @@ Rendered reference after the fix (from `paper/main.bbl`):
 
 ## 3. Complete verification table (all 27 references)
 
+<details>
+<summary>Full verification table — all 27 references, one row per reference</summary>
+
+
 `OK` = title, authors, year, venue, volume/issue, pages and identifier all match the
 live registry record. `OK*` = match plus a note. `FIXED` = verified and corrected as
 described in §2.
@@ -99,6 +163,9 @@ described in §2.
 | 25 | `stiotnode` | STMicroelectronics, 2022 | B-L475E-IOT01A: Discovery kit for IoT node with STM32L4 IoT connectivity | ST product page | URL https://www.st.com/en/evaluation-tools/b-l475e-iot01a.html | HTTP 200; page title "B-L475E-IOT01A \| Product - STMicroelectronics"; product is the STM32L4 Discovery kit IoT node | OK* (title is a paraphrase of ST's descriptor; year not stated on page) |
 | 26 | `tflitequant` | Google AI Edge, 2026 | Post-training quantization | Google AI Edge documentation | URL https://developers.google.com/edge/litert/conversion/tensorflow/quantization/post_training_quantization | HTTP 200; page title "Post-training quantization \| Google AI Edge \| Google for Developers"; body is the LiteRT/TFLite post-training quantization guide | OK |
 | 27 | `tutzenodo` | Mesaros, Heittola, Virtanen, 2016 | TUT Acoustic scenes 2016, Development dataset | Zenodo dataset | URL https://zenodo.org/records/45739; DOI 10.5281/zenodo.45739 | HTTP 200 (page); Zenodo API record 45739: title match, publication_date 2016-02-08, creators Annamaria Mesaros / Toni Heittola / Tuomas Virtanen, DOI 10.5281/zenodo.45739 | OK (repo script marks `OK_BOT_BLOCKED` for scripted GET; confirmed via Zenodo API and page fetch) |
+
+</details>
+
 
 ## 4. Conflicts and author-decision notes
 
